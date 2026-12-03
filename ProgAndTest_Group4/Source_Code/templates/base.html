@@ -14,7 +14,7 @@
   {% if user and user.role == 'admin' %}<a href="{{ url_for('admin.bookings') }}">⚙ Management</a>{% endif %}
   <span class="spacer"></span>
   {% if user %}
-    <form method="post" action="{{ url_for('guest.logout') }}"><button class="btn">Logout</button></form>
+    <form method="post" action="{{ url_for('guest.logout') }}">{{ csrf_field() }}<button class="btn">Logout</button></form>
   {% else %}
     <a class="muted" href="{{ url_for('guest.login') }}">Sign in</a><a class="btn" href="{{ url_for('guest.signup') }}">Sign up</a>
   {% endif %}

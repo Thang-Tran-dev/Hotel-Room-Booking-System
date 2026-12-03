@@ -1,12 +1,12 @@
 {% extends 'base.html' %}{% block title %}Review{% endblock %}
 {% block body %}
 <main class="page"><div class="grid-2">
-  <form class="review-form" method="post" enctype="multipart/form-data">
+  <form class="review-form" method="post" enctype="multipart/form-data">{{ csrf_field() }}
     <h2>Review of the {{ 'Luxury Ocean View' if room.type == 'DLX' else room.code }} Room</h2>
     <div class="body">
       <b>1. Rating star mark</b>
-      <div class="stars">{% for n in (5, 4, 3, 2, 1) %}<input type="radio" name="stars" id="s{{ n }}" value="{{ n }}" {{ 'checked' if n == 5 }}><label for="s{{ n }}">★</label>{% endfor %}</div>
-      <b>2. Detailed Description</b><textarea name="text" rows="7" placeholder="Write your review of this room" required></textarea>
+      <div class="stars">{% for n in (5, 4, 3, 2, 1) %}<input type="radio" name="stars" id="s{{ n }}" value="{{ n }}" {{ 'checked' if v('stars', '5') == n|string }}><label for="s{{ n }}">★</label>{% endfor %}</div>
+      <b>2. Detailed Description</b><textarea name="text" rows="7" placeholder="Write your review of this room" required>{{ v('text') }}</textarea>
       <div class="upload"><b>3. Add images</b><input type="file" name="image" accept="image/*" multiple></div>
       <button class="btn btn-block" style="font-size:20px">Submit review</button><br>
       <div class="center"><a class="btn btn-outline" href="{{ url_for('customer.my_bookings') }}">Cancel</a></div>

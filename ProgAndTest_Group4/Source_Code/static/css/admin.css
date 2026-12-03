@@ -65,3 +65,17 @@
     margin:2px
 }
 @media(max-width:860px){.sidebar{display:none}.workspace{margin:10px}}
+
+/* dòng riêng "incurred costs" nằm ngay dưới booking đang ở (trang Revenue) */
+.sub-row td{
+    background:var(--light-2)
+}
+.incurred{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px
+}
+.incurred input{
+    width:auto
+}

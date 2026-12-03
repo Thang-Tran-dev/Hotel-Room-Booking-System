@@ -14,6 +14,10 @@ def test_admin_room_unknown_type_rejected(h):
 def test_admin_cannot_delete_room_with_active_booking(h):
     book(customer(h))
     with pytest.raises(ApiError): admin(h).manage_room('delete', key='302-DLX')
+def test_delete_room_message_names_the_booking(h):
+    code = book(customer(h))['code']
+    with pytest.raises(ApiError, match='currently booked') as e: admin(h).manage_room('delete', key='302-DLX')
+    assert code in e.value.msg
 def test_admin_manage_room_type(h):
     a = admin(h); assert a.manage_room_type('save', {'type_id': 'FAM', 'type_name': 'Family', 'description': ''})
     with pytest.raises(ApiError, match='in use'): a.manage_room_type('delete', key='DLX')

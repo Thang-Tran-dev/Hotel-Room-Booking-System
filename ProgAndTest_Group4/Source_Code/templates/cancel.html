@@ -1,6 +1,6 @@
 {% extends 'base.html' %}{% block title %}Cancel booking{% endblock %}
 {% block body %}
-<div class="bg-beach"><form class="dialog" method="post">
+<div class="bg-beach"><form class="dialog" method="post">{{ csrf_field() }}
   <h1>Cancel booking</h1>
   <p><b>Room ID:</b> {{ b.room }}</p><p><b>Check in date:</b> {{ b.cin }}</p><p><b>Location:</b> Davue Hotel DaNang, My An, Ngu Hanh Son, Da Nang</p>
   <p><b>Extra service:</b> {{ b.services|join(', ') or 'None' }}</p><p><b>price:</b> {{ b.total|money }}</p>

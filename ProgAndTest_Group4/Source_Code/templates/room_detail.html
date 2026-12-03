@@ -7,10 +7,10 @@
     <div class="chips"><div>{{ room.area|int }} m²<br><small>Area</small></div><div>{{ room.cap }}<br><small>Guests</small></div><div>{{ room.beds }}<br><small>Bed</small></div><div>{{ room.view }}<br><small>View</small></div></div>
   </div>
   <div>
-    <form class="panel-light" method="post" action="{{ url_for('customer.start_booking', code=room.code) }}">
-      <div class="row"><div><label>Check-in</label><input type="date" name="cin" min="{{ today }}" value="{{ today }}" required></div><div><label>Check-out</label><input type="date" name="cout" min="{{ tomorrow }}" value="{{ tomorrow }}" required></div></div>
-      <div class="row"><div><label>Children</label><input type="number" name="kids" min="0" max="{{ room.cap - 1 }}" value="0"></div><div><label>Adult</label><input type="number" name="adults" min="1" max="{{ room.cap }}" value="1"></div></div>
-      <label>Extra service</label><select name="service"><option value="">None</option>{% for s in room.services %}<option value="{{ s.code }}">{{ s.name }} (+${{ s.price|int }})</option>{% endfor %}</select>
+    <form class="panel-light" method="post" action="{{ url_for('customer.start_booking', code=room.code) }}">{{ csrf_field() }}
+      <div class="row"><div><label>Check-in</label><input type="date" name="cin" min="{{ today }}" value="{{ v('cin', today) }}" required></div><div><label>Check-out</label><input type="date" name="cout" min="{{ tomorrow }}" value="{{ v('cout', tomorrow) }}" required></div></div>
+      <div class="row"><div><label>Children</label><input type="number" name="kids" min="0" max="{{ room.cap - 1 }}" value="{{ v('kids', 0) }}"></div><div><label>Adult</label><input type="number" name="adults" min="1" max="{{ room.cap }}" value="{{ v('adults', 1) }}"></div></div>
+      <label>Extra service</label><select name="service"><option value="">None</option>{% for s in room.services %}<option value="{{ s.code }}" {{ 'selected' if v('service') == s.code }}>{{ s.name }} (+${{ s.price|int }})</option>{% endfor %}</select>
       <p class="center"><b class="{{ 'ok' if room.free else '' }}" style="color:{{ 'var(--ok)' if room.free else 'var(--bad)' }}">{{ '✔ Available today' if room.free else '✖ Booked today – pick other dates' }}</b></p>
       <div class="center"><button class="btn btn-lg" style="font-size:16px;border-radius:20px">Book now</button></div>
     </form>
