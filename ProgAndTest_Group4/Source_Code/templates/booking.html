@@ -1,0 +1,29 @@
+{% extends 'base.html' %}{% from '_macros.html' import summary, prices %}{% block title %}Booking{% endblock %}
+{% block body %}
+<main class="page"><h1>BOOKING HOTEL</h1><div class="grid-2">
+  <div>
+    {{ summary(room, d.cin, d.cout, d.adults + d.kids) }}
+    {{ prices(p) }}
+    <form class="voucher-box" method="post" action="{{ url_for('customer.add_voucher') }}">
+      <span class="logo"></span><input name="voucher" placeholder="Have a voucher code? Apply your promo code and enjoy"><button class="btn btn-sm">Apply</button></form>
+    {% for c in d.vouchers %}<div class="deposit-box"><b>[{{ c }}]</b><span class="muted">applied</span></div>{% endfor %}
+    <div class="deposit-box"><div><b>Deposit (30%)</b><br><small class="muted">Pay 30% now to confirm your booking.</small></div><b>{{ p.deposit|money }}</b></div>
+    <div class="row-between"><span>Remaining Balance (70%)</span><b style="color:var(--blue)">{{ p.remaining|money }}</b></div>
+  </div>
+  <form class="card wide" method="post" action="{{ url_for('customer.confirm_booking') }}">
+    <h2 style="margin:0">Guest Information</h2>
+    <label>Full Name</label><input name="name" value="{{ v('name', user.name or '') }}" placeholder="Enter your full name" required>
+    <label>Email</label><input name="email" type="email" value="{{ v('email', user.email or '') }}" placeholder="Enter your email" required>
+    <label>Phone number</label><input name="phone" value="{{ v('phone', user.phone or '') }}" placeholder="Enter your phone number" required>
+    <label>Identity Card (CCCD – 12 digits)</label><input name="idcard" value="{{ v('idcard', user.idcard or '') }}" placeholder="Enter your 12-digit citizen ID number" pattern="\d{12}" inputmode="numeric" maxlength="12" title="Exactly 12 digits" required>
+    <label>Address</label><input name="address" value="{{ v('address', user.address or '') }}" placeholder="Enter your address" required>
+    <div class="row"><div><label>Date of birth</label><input type="date" name="dob" value="{{ v('dob', user.dob or '') }}" max="{{ adult_max }}" title="You must be at least 18 years old" required></div>
+      <div><label>Sex</label><select name="sex" required><option value="">—</option><option {{ 'selected' if v('sex', user.sex) == 'Male' }}>Male</option><option {{ 'selected' if v('sex', user.sex) == 'Female' }}>Female</option></select></div></div>
+    <small class="muted">Please bring the same ID card to the hotel – it will be checked at check-in.</small>
+    <label>Payment Method</label>
+    <label class="inline"><input type="radio" name="pm" value="momo" {{ 'checked' if v('pm', 'momo') != 'card' }}> Momo / Bank payment</label><br>
+    <label class="inline"><input type="radio" name="pm" value="card" {{ 'checked' if v('pm') == 'card' }}> Credit / Debit card</label><br><br>
+    <button class="btn btn-block" style="font-size:18px">Confirm Booking</button>
+  </form>
+</div></main>
+{% endblock %}
