@@ -24,7 +24,7 @@ class Repository:
     def set(self, key, d):
         k = list(d); self.db.q(f'update {self.table} set ' + ','.join(x + '=?' for x in k) + f' where {self.key}=?', [d[x] for x in k] + [key])
     def validate(self, d):
-        if not d.get(self.key): raise ApiError('Code is required')
+        if not d.get(self.key): raise ApiError('Please fill in the ID (code) box before saving.', fields=(self.key,))
     def save(self, d):
         self.validate(d); self.set(d[self.key], d) if self.get(d[self.key]) else self.add(d)
     def remove(self, v): self.db.q(f'delete from {self.table} where {self.key}=?', (v,))

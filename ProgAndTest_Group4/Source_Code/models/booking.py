@@ -1,5 +1,6 @@
 """Booking, BookingDetail, Payment, Invoice, Voucher entities + their repositories."""
 from config import ApiError, num, now, today
+from rules import Problems
 from models.base import Entity, Repository
 
 class BookingDetail(Entity): FIELDS = {'detail_id': 'detail_id', 'number_of_night': 'nights', 'room_price': 'room_price', 'sub_total': 'sub_total'}
@@ -43,17 +44,24 @@ class VoucherRepo(Repository):
     table, key, cols = 'vouchers', 'code', ('code', 'pct', 'start', 'end', 'cond')
     def validate(self, d):
         super().validate(d)
-        if not (1 <= num(d.get('pct')) <= 100 and (d.get('end') or '') > (d.get('start') or '')): raise ApiError('Percent must be 1–100 and the expiry date must be after the start date')
+        pr = Problems()
+        if not 1 <= num(d.get('pct')) <= 100: pr.add('Discount percent must be a number from 1 to 100. Please type a value such as 10 or 25.5.', 'pct')
+        if not (d.get('end') or '') > (d.get('start') or ''): pr.add('The expiry date must be after the "In date" (start date). Please pick a later expiry date.', 'end')
+        pr.raise_if_any()
     def remove(self, v): self.db.q('update vouchers set active=1-active where code=?', (v,))   # "Disable/Enable"
     def is_valid(self, v, day): return bool(v and v['active'] and v['start'] <= day <= v['end'])
 
 class BookingRepo(Repository):
     table, key = 'bookings', 'code'
-    def busy(self, rid, a, b, ex=0):
-        """True if the room has a confirmed / checked-in / live-held booking overlapping [a,b)."""
-        return self.db.q("select 1 from bookings where rid=? and id!=? and cin<? and cout>? and (status in('confirmed','checkedin') or (status='pending' and (paid=1 or hold is null or hold>?)))", (rid, ex, b, a, now()), True, commit=False) is not None
-    def of_user(self, uid): return self.db.q('select * from bookings where uid=? order by id desc', (uid,))
-    def newest(self, completed_only=False): return self.db.q("select * from bookings " + ("where status!='cancelled' " if completed_only else '') + 'order by id desc')
+    def clash(self, rid, a, b, ex=0):
+        """The booking that already holds this room during [a,b): confirmed / checked-in, or pending with a live hold. None if the room is free."""
+        return self.db.q("select code,status,cin,cout from bookings where rid=? and id!=? and cin<? and cout>? and (status in('confirmed','checkedin') or (status='pending' and (paid=1 or hold is null or hold>?)))", (rid, ex, b, a, now()), True, commit=False)
+    def busy(self, rid, a, b, ex=0): return self.clash(rid, a, b, ex) is not None
+    def expire_holds(self):
+        """A booking that was not paid within the 15-minute hold is cancelled for good, so nobody can approve it later on top of someone else's booking."""
+        self.db.q("update bookings set status='cancelled' where status='pending' and paid=0 and hold is not null and hold<?", (now(),))
+    def of_user(self, uid): self.expire_holds(); return self.db.q('select * from bookings where uid=? order by id desc', (uid,))
+    def newest(self, completed_only=False): self.expire_holds(); return self.db.q("select * from bookings " + ("where status!='cancelled' " if completed_only else '') + 'order by id desc')
 
 class BookingDetailRepo(Repository): table, key = 'booking_details', 'detail_id'
 
